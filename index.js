@@ -49,6 +49,7 @@ const themedIcons = [
 ];
 
 const ICONS_PER_LINE = 15;
+const MAX_ICONS = 100;
 const ONE_ICON = 48;
 const SCALE = ONE_ICON / (300 - 44);
 
@@ -104,15 +105,22 @@ async function handleRequest(request) {
       return new Response('Theme must be either "light" or "dark"', {
         status: 400,
       });
-    const perLine = searchParams.get('perline') || ICONS_PER_LINE;
-    if (isNaN(perLine) || perLine < -1 || perLine > 50)
+    const perLine = Number(searchParams.get('perline') || ICONS_PER_LINE);
+    if (!Number.isInteger(perLine) || perLine < 1 || perLine > 50)
       return new Response('Icons per line must be a number between 1 and 50', {
         status: 400,
       });
 
     let iconShortNames = [];
     if (iconParam === 'all') iconShortNames = iconNameList;
-    else iconShortNames = iconParam.split(',');
+    else {
+      const requested = iconParam.split(',', MAX_ICONS + 1);
+      if (requested.length > MAX_ICONS)
+        return new Response(`You can't request more than ${MAX_ICONS} icons!`, {
+          status: 400,
+        });
+      iconShortNames = [...new Set(requested)];
+    }
 
     const iconNames = parseShortNames(iconShortNames, theme || undefined);
     if (!iconNames)
