@@ -10,7 +10,7 @@
 	},
 	"devDependencies": {
 		"prettier": "^2.5.1",
-		"wrangler": "4.168.0"
+		"wrangler": "4.176.0"
 	},
 	"engines": {
 		"node": ">=22.12.0"
